@@ -1,16 +1,16 @@
 {
-  "name": "cloakbrowser-worker",
+  "name": "infinity-browser-worker",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.12.0" },
+  "engines": { "node": ">=22.15.0" },
   "scripts": {
     "start": "tsx server.ts",
     "lint": "tsc --noEmit"
   },
   "dependencies": {
-    "cloakbrowser": "^1.0.0",
-    "puppeteer-core": "^22.15.0",
+    "camoufox": "latest",
+    "playwright-core": "latest",
     "express": "^4.21.2",
     "dotenv": "^17.2.3",
     "tsx": "^4.21.0"

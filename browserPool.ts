@@ -1,4 +1,5 @@
-import { launch } from 'cloakbrowser/puppeteer';
+import { Camoufox } from 'camoufox';
+import type { Browser, Page } from 'playwright-core';
 
 const MAX_CONCURRENT = Number(process.env.PROXY_MAX_CONCURRENT ?? '1');
 
@@ -25,7 +26,7 @@ const PROXY_PASS = process.env.PROXY_PASSWORD ?? '';
 
 function buildProxyObject() {
   if (!PROXY_HOST || !PROXY_PORT) {
-    throw new Error('PROXY_HOST and PROXY_PORT are required.');
+    throw new Error('PROXY_HOST and PROXY_PORT are required for browserPool.');
   }
   return {
     server: `http://${PROXY_HOST}:${PROXY_PORT}`,
@@ -42,33 +43,45 @@ export interface BrowserVisitResult {
   finalUrl: string;
 }
 
+/**
+ * Visit a target URL through Camoufox (Firefox-based anti-detect browser).
+ *
+ *  - C++ level fingerprint spoofing (canvas, WebGL, audio, fonts, screen, timezone, WebRTC)
+ *  - uBlock Origin addon EXCLUDED so third-party ad/impression scripts can run
+ *  - geoip: true → timezone, locale, geolocation & WebRTC IP match the proxy exit IP
+ *  - humanize: true → human-like mouse movement, typing and scrolling
+ *  - residential proxy via Rainproxy
+ */
 export async function visitWithFreshIdentity(
   targetUrl: string,
   _countryCode: string
 ): Promise<BrowserVisitResult> {
   return withLimit(async () => {
     const started = Date.now();
-    let browser: Awaited<ReturnType<typeof launch>> | null = null;
+    let browser: Browser | null = null;
 
     try {
       const proxy = buildProxyObject();
 
-      browser = await launch({
+      browser = await Camoufox({
+        headless: true,
         proxy,
         geoip: true,
-        headless: true,
         humanize: true,
+        exclude_addons: ['ublock_origin'],
+        os: 'windows',
+        screen: { width: 1920, height: 1080 },
       });
 
-      const page = await browser.newPage();
+      const page: Page = await browser.newPage();
 
-      await page.setViewport({
+      await page.setViewportSize({
         width: 1280 + Math.floor(Math.random() * 200),
         height: 720 + Math.floor(Math.random() * 200),
       });
 
       const response = await page.goto(targetUrl, {
-        waitUntil: 'networkidle2',
+        waitUntil: 'networkidle',
         timeout: 45_000,
       });
 
@@ -84,8 +97,8 @@ export async function visitWithFreshIdentity(
           waitUntil: 'domcontentloaded',
           timeout: 15_000,
         });
-        const text = await page.evaluate(() => document.body.innerText);
-        const parsed = JSON.parse(text) as { ip?: string };
+        const bodyText = await page.evaluate(() => document.body.innerText);
+        const parsed = JSON.parse(bodyText) as { ip?: string };
         exitIp = parsed.ip ?? null;
       } catch {
         exitIp = null;
@@ -99,7 +112,7 @@ export async function visitWithFreshIdentity(
         finalUrl: page.url(),
       };
     } catch (err) {
-      console.error('[worker] visit failed:', err instanceof Error ? err.message : err);
+      console.error('[camoufox] visit failed:', err instanceof Error ? err.message : err);
       return {
         status: 'failed',
         httpStatus: 0,
@@ -111,7 +124,7 @@ export async function visitWithFreshIdentity(
       try {
         if (browser) await browser.close();
       } catch {
-        // ignore
+        // ignore close errors
       }
     }
   });

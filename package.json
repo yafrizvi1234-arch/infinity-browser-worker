@@ -3,13 +3,15 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.15.0" },
+  "engines": {
+    "node": ">=22.15.0"
+  },
   "scripts": {
     "start": "tsx server.ts",
     "lint": "tsc --noEmit"
   },
   "dependencies": {
-    "camoufox": "latest",
+    "camoucat": "latest",
     "playwright-core": "latest",
     "express": "^4.21.2",
     "dotenv": "^17.2.3",

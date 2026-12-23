@@ -1,4 +1,4 @@
-import { Camoufox } from 'camoufox';
+import { Camoucat } from 'camoucat';
 import type { Browser, Page } from 'playwright-core';
 
 const MAX_CONCURRENT = Number(process.env.PROXY_MAX_CONCURRENT ?? '1');
@@ -44,7 +44,8 @@ export interface BrowserVisitResult {
 }
 
 /**
- * Visit a target URL through Camoufox (Firefox-based anti-detect browser).
+ * Visit a target URL through Camoucat (Firefox-based anti-detect browser,
+ * formerly known as Camoufox).
  *
  *  - C++ level fingerprint spoofing (canvas, WebGL, audio, fonts, screen, timezone, WebRTC)
  *  - uBlock Origin addon EXCLUDED so third-party ad/impression scripts can run
@@ -63,7 +64,7 @@ export async function visitWithFreshIdentity(
     try {
       const proxy = buildProxyObject();
 
-      browser = await Camoufox({
+      browser = await Camoucat({
         headless: true,
         proxy,
         geoip: true,
@@ -112,7 +113,10 @@ export async function visitWithFreshIdentity(
         finalUrl: page.url(),
       };
     } catch (err) {
-      console.error('[camoufox] visit failed:', err instanceof Error ? err.message : err);
+      console.error(
+        '[camoucat] visit failed:',
+        err instanceof Error ? err.message : err
+      );
       return {
         status: 'failed',
         httpStatus: 0,

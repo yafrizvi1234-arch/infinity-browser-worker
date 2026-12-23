@@ -17,8 +17,11 @@ app.get('/health', (_req, res) => {
     ok: true,
     service: 'infinity-browser-worker',
     hasProxyConfig: Boolean(
-      process.env.PROXY_HOST && process.env.PROXY_PORT && process.env.PROXY_USERNAME
+      process.env.PROXY_HOST &&
+        process.env.PROXY_PORT &&
+        process.env.PROXY_USERNAME
     ),
+    hasGithubToken: Boolean(process.env.GITHUB_TOKEN),
     maxConcurrent: Number(process.env.PROXY_MAX_CONCURRENT ?? '1'),
   });
 });
@@ -54,5 +57,5 @@ app.post('/visit', async (req: Request, res: Response) => {
 });
 
 app.listen(PORT, '0.0.0.0', () => {
-  console.log(`Camoufox Worker listening on http://0.0.0.0:${PORT}`);
+  console.log(`Camoucat Worker listening on http://0.0.0.0:${PORT}`);
 });
